@@ -6,6 +6,10 @@ A small Kanban board built with React, TypeScript and Vite. Add columns and card
 ![Light theme](docs/light.png)
 ![Card details](docs/card.png)
 
+## Demo
+
+[![Kanban demo video](https://img.youtube.com/vi/_a8eQOfrH-o/maxresdefault.jpg)](https://youtu.be/_a8eQOfrH-o)
+
 ## Run
 
 ```bash
