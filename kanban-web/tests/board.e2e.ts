@@ -3,19 +3,15 @@ import { expect } from 'e2e';
 import { pace } from './support/pace';
 
 describe('board', () => {
-  test('adds a card to a new column', { video: 'on' }, async ({ app, screen }) => {
+  test('adds a card to a new column', { video: 'on' }, async ({ app, agent, screen }) => {
     await app.open('/');
     await pace();
 
-    await screen.getByRole('textbox', 'New column name').fill('To Do');
-    await pace();
-    await screen.getByRole('button', 'Add column').tap();
+    await agent.act('add a column named {name}', { params: { name: 'To Do' } });
     await screen.getByRole('heading', 'To Do').waitFor();
     await pace();
 
-    await screen.getByRole('textbox', 'Card description').fill('Write the release notes');
-    await pace();
-    await screen.getByRole('button', 'Add card').tap();
+    await agent.act('add a card {text} to the To Do column', { params: { text: 'Write the release notes' } });
     await pace();
 
     await expect(screen.getByRole('button', 'Open card Write the release notes')).toBeVisible();
