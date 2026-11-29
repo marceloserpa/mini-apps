@@ -8,7 +8,7 @@ A small Kanban board built with React, TypeScript and Vite. Add columns and card
 
 ## Demo
 
-[![Kanban demo video](https://img.youtube.com/vi/_a8eQOfrH-o/maxresdefault.jpg)](https://youtu.be/_a8eQOfrH-o)
+▶️ [Watch the demo on YouTube](https://youtu.be/_a8eQOfrH-o)
 
 ## Run
 
