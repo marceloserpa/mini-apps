@@ -2,10 +2,10 @@ import { describe, test } from '@e2e-dev/web';
 import { expect } from 'e2e';
 import { pace } from './support/pace';
 
-const ITEMS = ['Draft the notes', 'Review the notes', 'Fix the typos', 'Get approval', 'Publish the notes'];
+const ITEMS = ['Draft the notes', 'Review the notes', 'Fix the typos'];
 
 describe('checklist', () => {
-  test('shows 0/5 then 5/5 tasks on the card as the checklist is completed', { video: 'on' }, async ({ app, agent, screen }) => {
+  test('shows 0/3 then 3/3 tasks on the card as the checklist is completed', { video: 'on' }, async ({ app, agent, screen }) => {
     await app.open('/');
     await pace();
 
@@ -31,7 +31,7 @@ describe('checklist', () => {
     await screen.getByRole('button', 'Open card Write the release notes').waitFor();
     await pace();
 
-    await expect(screen.getByRole('button', 'Open card Write the release notes')).toContainText('0/5 tasks');
+    await expect(screen.getByRole('button', 'Open card Write the release notes')).toContainText('0/3 tasks');
     await pace();
 
     await agent.act('open the card {text}', { params: { text: 'Write the release notes' } });
@@ -47,7 +47,7 @@ describe('checklist', () => {
     await screen.getByRole('button', 'Open card Write the release notes').waitFor();
     await pace();
 
-    await expect(screen.getByRole('button', 'Open card Write the release notes')).toContainText('5/5 tasks');
+    await expect(screen.getByRole('button', 'Open card Write the release notes')).toContainText('3/3 tasks');
     await pace();
   });
 });

@@ -11,6 +11,8 @@ type Props = {
   onClose: () => void
 }
 
+const MAX_ITEMS = 3
+
 export function CardModal({ card, columnName, onChange, onClose }: Props) {
   const [item, setItem] = useState('')
   const [comment, setComment] = useState('')
@@ -25,13 +27,14 @@ export function CardModal({ card, columnName, onChange, onClose }: Props) {
     }
   }, [onClose])
 
+  const full = card.list.length >= MAX_ITEMS
   const done = card.list.filter((i) => i.done).length
   const update = (patch: Partial<Card>) => onChange({ ...card, ...patch })
 
   function addItem(e: FormEvent) {
     e.preventDefault()
     const text = item.trim()
-    if (!text) return
+    if (!text || full) return
     update({ list: [...card.list, { id: uid(), text, done: false }] })
     setItem('')
   }
@@ -109,13 +112,15 @@ export function CardModal({ card, columnName, onChange, onClose }: Props) {
               className="input"
               value={item}
               onChange={(e) => setItem(e.target.value)}
-              placeholder="Add an item"
+              placeholder={full ? 'Checklist is full' : 'Add an item'}
               aria-label="New checklist item"
+              disabled={full}
             />
-            <button className="btn ghost" type="submit" disabled={!item.trim()}>
+            <button className="btn ghost" type="submit" disabled={full || !item.trim()}>
               Add
             </button>
           </form>
+          {full && <p className="hint">Limit of {MAX_ITEMS} checklist items reached.</p>}
         </section>
 
         <section>
