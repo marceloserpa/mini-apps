@@ -40,6 +40,7 @@ export default function TodoApp() {
   const [filter, setFilter] = useState<Filter>("all");
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
+  const [dragId, setDragId] = useState<string | null>(null);
 
   const remaining = todos.filter((t) => !t.done).length;
   const visible = todos.filter((t) =>
@@ -60,6 +61,17 @@ export default function TodoApp() {
 
   function remove(id: string) {
     write(todos.filter((t) => t.id !== id));
+  }
+
+  function moveTo(targetId: string) {
+    if (!dragId || dragId === targetId) return;
+    const from = todos.findIndex((t) => t.id === dragId);
+    const to = todos.findIndex((t) => t.id === targetId);
+    if (from < 0 || to < 0) return;
+    const next = [...todos];
+    const [item] = next.splice(from, 1);
+    next.splice(to, 0, item);
+    write(next);
   }
 
   function commitEdit(id: string) {
@@ -108,7 +120,24 @@ export default function TodoApp() {
 
       <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
         {visible.map((t) => (
-          <li key={t.id} className="group flex items-center gap-3 py-2">
+          <li
+            key={t.id}
+            draggable={editing !== t.id}
+            onDragStart={(e) => {
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData("text/plain", t.id);
+              setDragId(t.id);
+            }}
+            onDragEnter={() => moveTo(t.id)}
+            onDragOver={(e) => {
+              if (dragId) e.preventDefault();
+            }}
+            onDrop={(e) => e.preventDefault()}
+            onDragEnd={() => setDragId(null)}
+            className={`group flex items-center gap-3 py-2 ${
+              editing === t.id ? "" : "cursor-grab active:cursor-grabbing"
+            } ${dragId === t.id ? "opacity-40" : ""}`}
+          >
             <input
               type="checkbox"
               checked={t.done}
