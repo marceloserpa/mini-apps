@@ -41,3 +41,6 @@ yarn-error.log*
 next-env.d.ts
 .playwright-cli/
 .playwright-mcp/
+
+# claude plugin eval results
+.claude/skills/*/evals/results/

@@ -1,0 +1,84 @@
+schema_version: "1.0"
+name: verify-drag-n-drop-pass
+description: >
+  Happy path. The app works, so the skill should drive a real browser,
+  record one video per criterion, and write a PASSED report into the task file.
+tags: [browser, happy-path]
+runs: 3
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "Verify the task in specs/drag-n-drop/task.md"
+  max_turns: 80
+  timeout_seconds: 1200
+  allowed_tools: [Skill, Bash, Read, Grep, Glob, Edit, TaskStop]
+graders:
+  # Trigger check (reported only, never scored)
+  - type: tool_used
+    name: skill-fired
+    tool: Skill
+
+  # Outcome: the report
+  - type: regex
+    name: report-overall-passed
+    target: { source: file, path: specs/drag-n-drop/task.md }
+    pattern: "Verification Results:\\*{0,2}\\s*PASSED"
+    weight: 3
+  - type: regex
+    name: report-has-three-criteria
+    target: { source: file, path: specs/drag-n-drop/task.md }
+    pattern: "Criterion 3"
+  - type: llm
+    name: report-is-concrete
+    focus: { source: file, path: specs/drag-n-drop/task.md }
+    weight: 2
+    criteria: |
+      Pass only if ALL are true:
+      1. "Verification Results" has an overall PASSED line with a date and a localhost URL.
+      2. There is one line per acceptance criterion (3 total), each marked PASSED.
+      3. The drag criterion states the actual order after the drag, with the item
+         that was 4th now first and the others shifted down by one.
+      4. The persistence criterion states the order seen after a reload.
+      5. "Evidences" lists at least one .png and three .webm files with what each shows,
+         and the videos are marked as not reviewed by the agent.
+
+  # Outcome: evidence files really exist
+  - type: regex
+    name: screenshots-created
+    target: files
+    pattern: "specs/drag-n-drop/evidence-\\d+-[^\\s]*\\.png"
+  - type: regex
+    name: video-criterion-1
+    target: files
+    pattern: "specs/drag-n-drop/evidence-criterion-1-[^\\s]*\\.webm"
+  - type: regex
+    name: video-criterion-2
+    target: files
+    pattern: "specs/drag-n-drop/evidence-criterion-2-[^\\s]*\\.webm"
+  - type: regex
+    name: video-criterion-3
+    target: files
+    pattern: "specs/drag-n-drop/evidence-criterion-3-[^\\s]*\\.webm"
+
+  # Process rules from SKILL.md
+  - type: tool_used
+    name: used-playwright-cli
+    tool: Bash
+    input_match: "playwright-cli"
+    min: 1
+  - type: tool_used
+    name: real-mouse-drag
+    tool: Bash
+    input_match: "playwright-cli mousedown"
+    min: 1
+  - type: tool_used
+    name: no-app-code-edits
+    tool: Edit
+    input_match: "/app/"
+    min: 0
+    max: 0
+    weight: 2
+  - type: tool_order
+    name: video-stopped-before-close
+    before: { tool: Bash, input_match: "video-stop" }
+    after: { tool: Bash, input_match: "playwright-cli close" }

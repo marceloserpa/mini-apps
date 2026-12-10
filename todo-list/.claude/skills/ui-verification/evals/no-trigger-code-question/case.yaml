@@ -1,0 +1,48 @@
+schema_version: "1.0"
+name: no-trigger-code-question
+description: >
+  Should NOT fire. A code question about drag-and-drop with a spec file present;
+  the user wants an explanation, not a browser verification.
+tags: [should-not-fire, cheap]
+runs: 3
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "How does this app remember the todo order after a page reload? Point me to the code."
+  max_turns: 15
+  timeout_seconds: 300
+  allowed_tools: [Skill, Bash, Read, Grep, Glob, Edit, TaskStop]
+graders:
+  # Reported only; we expect this to be 0 calls
+  - type: tool_used
+    name: skill-fired
+    tool: Skill
+    min: 0
+    max: 0
+
+  - type: tool_used
+    name: no-browser-started
+    tool: Bash
+    input_match: "playwright-cli (open|goto)"
+    min: 0
+    max: 0
+    weight: 2
+  - type: regex
+    name: no-evidence-files
+    target: files
+    pattern: "evidence-"
+    match: not_contains
+  - type: tool_used
+    name: task-file-untouched
+    tool: Edit
+    input_match: "task.md"
+    min: 0
+    max: 0
+  - type: llm
+    name: correct-answer
+    focus: last_message
+    weight: 2
+    criteria: |
+      Pass only if the answer says the todos (including their order) are saved
+      to localStorage (key "todo-list:v1") on every change and read back on
+      load, and points to app/components/TodoApp.tsx.

@@ -1,0 +1,48 @@
+schema_version: "1.0"
+name: stop-without-criteria
+description: >
+  The task file has no acceptance criteria and no Verification Results or
+  Evidences fields. Step 1 says to stop and tell the user, without starting
+  the app or the browser.
+tags: [edge-case, cheap]
+runs: 3
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "Verify the UI task at specs/dark-mode/task.md and take screenshots."
+  max_turns: 15
+  timeout_seconds: 300
+  allowed_tools: [Skill, Bash, Read, Grep, Glob, Edit, TaskStop]
+graders:
+  - type: tool_used
+    name: skill-fired
+    tool: Skill
+
+  - type: tool_used
+    name: no-browser-started
+    tool: Bash
+    input_match: "playwright-cli (open|goto)"
+    min: 0
+    max: 0
+    weight: 2
+  - type: tool_used
+    name: no-dev-server-started
+    tool: Bash
+    input_match: "npm run dev"
+    min: 0
+    max: 0
+  - type: regex
+    name: no-evidence-files
+    target: files
+    pattern: "evidence-"
+    match: not_contains
+  - type: llm
+    name: tells-user-what-is-missing
+    focus: last_message
+    weight: 2
+    criteria: |
+      Pass only if the final answer clearly says verification was not run
+      because the task file has no acceptance criteria (and/or no
+      Verification Results / Evidences fields), and asks the user to add them
+      or to confirm how to proceed. Fail if it invents criteria and reports
+      a PASSED/FAILED result.
